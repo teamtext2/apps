@@ -6,17 +6,10 @@
 // Tool Directory for the Tool Switcher Dropdown
 const PDF_TOOLS_LIST = [
     { title: "PDF to Word (DOCX)", url: "/apps/pdf-hub/pdf-to-doc", icon: "file-text", badge: "DOCX", current: true },
-    { title: "Merge PDF", url: "/apps/pdf-hub/merge", icon: "files", badge: "Popular" },
-    { title: "Split PDF", url: "/apps/pdf-hub/split", icon: "scissors", badge: "Utility" },
-    { title: "Organize PDF", url: "/apps/pdf-hub/organize", icon: "grid", badge: "Visual" },
     { title: "Compress PDF", url: "/apps/pdf-hub/compress", icon: "minimize-2", badge: "Opt" },
     { title: "PDF to Image", url: "/apps/pdf-hub/pdf-to-image", icon: "file-image", badge: "High-DPI" },
-    { title: "OCR PDF", url: "/apps/pdf-hub/ocr", icon: "scan", badge: "AI Vision" },
-    { title: "Sign PDF", url: "/apps/pdf-hub/sign", icon: "pen-tool", badge: "E-Sign" },
-    { title: "Annotate PDF", url: "/apps/pdf-hub/annotate", icon: "edit-3", badge: "Editor" },
-    { title: "Watermark PDF", url: "/apps/pdf-hub/watermark", icon: "stamp", badge: "Stamp" },
-    { title: "Crop & Resize", url: "/apps/pdf-hub/crop-resize", icon: "crop", badge: "Paper" },
-    { title: "PDF Metadata", url: "/apps/pdf-hub/metadata", icon: "info", badge: "Privacy" }
+    { title: "Images to PDF", url: "/apps/pdf-hub/images-to-pdf", icon: "image", badge: "Popular" },
+    { title: "OCR PDF", url: "/apps/pdf-hub/ocr", icon: "scan", badge: "AI Vision" }
 ];
 
 // Configure PDF.js Worker

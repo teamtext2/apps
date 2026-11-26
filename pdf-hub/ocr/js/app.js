@@ -4,30 +4,6 @@
 
 const PDF_TOOLS = [
     {
-        id: "merge",
-        title: "Merge PDF",
-        subtitle: "Combine multiple PDF files",
-        url: "/apps/pdf-hub/merge",
-        icon: "files",
-        badge: "Popular"
-    },
-    {
-        id: "split",
-        title: "Split PDF",
-        subtitle: "Extract or divide pages",
-        url: "/apps/pdf-hub/split",
-        icon: "scissors",
-        badge: "Utility"
-    },
-    {
-        id: "organize",
-        title: "Organize PDF",
-        subtitle: "Reorder, rotate & delete",
-        url: "/apps/pdf-hub/organize",
-        icon: "grid",
-        badge: "Visual"
-    },
-    {
         id: "compress",
         title: "Compress PDF",
         subtitle: "Reduce file size",
@@ -60,52 +36,12 @@ const PDF_TOOLS = [
         badge: "Word DOCX"
     },
     {
-        id: "annotate",
-        title: "Annotate PDF",
-        subtitle: "Draw, highlight & notes",
-        url: "/apps/pdf-hub/annotate",
-        icon: "edit-3",
-        badge: "Editor"
-    },
-    {
-        id: "sign",
-        title: "Sign PDF",
-        subtitle: "Electronic signatures",
-        url: "/apps/pdf-hub/sign",
-        icon: "pen-tool",
-        badge: "Fast Sign"
-    },
-    {
-        id: "watermark",
-        title: "Watermark PDF",
-        subtitle: "Stamp copyright & logo",
-        url: "/apps/pdf-hub/watermark",
-        icon: "stamp",
-        badge: "Copyright"
-    },
-    {
-        id: "crop-resize",
-        title: "Crop & Resize PDF",
-        subtitle: "Trim margins & formats",
-        url: "/apps/pdf-hub/crop-resize",
-        icon: "crop",
-        badge: "Paper Size"
-    },
-    {
         id: "ocr",
         title: "OCR PDF",
         subtitle: "AI optical recognition",
         url: "/apps/pdf-hub/ocr",
         icon: "scan",
         badge: "AI Vision"
-    },
-    {
-        id: "metadata",
-        title: "PDF Metadata",
-        subtitle: "Edit & strip metadata",
-        url: "/apps/pdf-hub/metadata",
-        icon: "info",
-        badge: "Privacy"
     }
 ];
 
