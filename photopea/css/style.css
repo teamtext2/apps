@@ -479,6 +479,32 @@ body.in-editor-mode {
     overflow: hidden;
 }
 
+body.is-fullscreen {
+    padding-top: 0;
+}
+
+body.is-fullscreen .spac2-header-overlay,
+body.is-fullscreen .spac2-header-wrapper {
+    display: none;
+}
+
+body.is-fullscreen .editor-wrap,
+.editor-wrap:fullscreen,
+.editor-wrap:-webkit-full-screen {
+    padding: 0.5rem calc(0.5rem + env(safe-area-inset-right, 0px)) calc(0.5rem + env(safe-area-inset-bottom, 0px)) calc(0.5rem + env(safe-area-inset-left, 0px));
+    gap: 0.5rem;
+    background-color: var(--bg-main);
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+}
+
+body.is-fullscreen .iframe-stage,
+.editor-wrap:fullscreen .iframe-stage,
+.editor-wrap:-webkit-full-screen .iframe-stage {
+    border-radius: 12px;
+}
+
 .editor-wrap {
     flex: 1;
     display: flex;
@@ -681,9 +707,13 @@ body.in-editor-mode {
 
     .toolbar-right {
         width: 100%;
-        display: grid;
-        grid-template-columns: 1.2fr 1.2fr 0.8fr 0.8fr;
+        display: flex;
+        flex-wrap: wrap;
         gap: 0.35rem;
+    }
+
+    .toolbar-right > button {
+        flex: 1 1 auto;
     }
 
     .editor-toolbar .app-btn-secondary,

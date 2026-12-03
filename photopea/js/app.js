@@ -84,6 +84,10 @@
         const btnOpenBlank = document.getElementById("btn-open-blank");
         const btnBackUpload = document.getElementById("btn-back-upload");
         const btnPushFile = document.getElementById("btn-push-file");
+        const btnFullscreen = document.getElementById("btn-fullscreen");
+        const fsIconEnter = document.getElementById("fs-icon-enter");
+        const fsIconExit = document.getElementById("fs-icon-exit");
+        const btnFullscreenLabel = document.getElementById("btn-fullscreen-label");
         const editorFileLabel = document.getElementById("editor-file-label");
         const iframeLoader = document.getElementById("iframe-loader");
         const loaderStatusText = document.getElementById("loader-status-text");
@@ -100,9 +104,75 @@
 
         function setView(mode) {
             const isEditor = mode === "editor";
+            if (!isEditor && isFullscreenActive()) {
+                exitFullscreen();
+            }
             landingView.hidden = isEditor;
             editorView.hidden = !isEditor;
             document.body.classList.toggle("in-editor-mode", isEditor);
+        }
+
+        // =====================================================================
+        // Fullscreen Workspace Management
+        // =====================================================================
+        function getNativeFullscreenElement() {
+            return document.fullscreenElement || document.webkitFullscreenElement || null;
+        }
+
+        function isFullscreenActive() {
+            return Boolean(getNativeFullscreenElement()) || document.body.classList.contains("is-fullscreen");
+        }
+
+        function syncFullscreenUI() {
+            const active = isFullscreenActive();
+            document.body.classList.toggle("is-fullscreen", active);
+            if (btnFullscreen) {
+                btnFullscreen.setAttribute("aria-pressed", active ? "true" : "false");
+                btnFullscreen.title = active ? "Exit Fullscreen" : "Toggle Fullscreen";
+            }
+            if (fsIconEnter) fsIconEnter.hidden = active;
+            if (fsIconExit) fsIconExit.hidden = !active;
+            if (btnFullscreenLabel) {
+                btnFullscreenLabel.textContent = active ? "Exit Fullscreen" : "Fullscreen";
+            }
+        }
+
+        async function enterFullscreen() {
+            const requestFn = editorView.requestFullscreen || editorView.webkitRequestFullscreen;
+            if (typeof requestFn === "function") {
+                try {
+                    await requestFn.call(editorView);
+                    syncFullscreenUI();
+                    return;
+                } catch (err) {
+                    // Fallback to CSS-based fullscreen if native API is blocked/unsupported
+                }
+            }
+            document.body.classList.add("is-fullscreen");
+            syncFullscreenUI();
+        }
+
+        async function exitFullscreen() {
+            if (getNativeFullscreenElement()) {
+                const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+                if (typeof exitFn === "function") {
+                    try {
+                        await exitFn.call(document);
+                    } catch (err) {
+                        // Ignore and clear fallback class below
+                    }
+                }
+            }
+            document.body.classList.remove("is-fullscreen");
+            syncFullscreenUI();
+        }
+
+        function toggleFullscreen() {
+            if (isFullscreenActive()) {
+                exitFullscreen();
+            } else {
+                enterFullscreen();
+            }
         }
 
         function buildPhotopeaUrl() {
@@ -268,6 +338,19 @@
 
         btnPushFile.addEventListener("click", () => {
             fileInput.click();
+        });
+
+        if (btnFullscreen) {
+            btnFullscreen.addEventListener("click", toggleFullscreen);
+        }
+
+        document.addEventListener("fullscreenchange", syncFullscreenUI);
+        document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && document.body.classList.contains("is-fullscreen") && !getNativeFullscreenElement()) {
+                exitFullscreen();
+            }
         });
 
         exportButtons.forEach((btn) => {
