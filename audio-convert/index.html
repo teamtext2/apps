@@ -7,26 +7,13 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
   <!-- SEO & Metadata -->
-  <title>Spac2 Audio Convert</title>
-  <meta name="title" content="Spac2 Audio Convert — Universal Online Audio Format Converter" />
+  <title>Spac2 Audio Converter</title>
+  <meta name="title" content="Spac2 Audio Converter — Universal Online Audio Format Converter" />
   <meta name="description"
-    content="Convert audio files back and forth between MP3, WAV, FLAC, M4A, ALAC, AAC, OGG, OPUS, WMA, AIFF, AC3, WEBM, MKA, AU, and CAF directly in your browser. Trim, adjust bitrate, normalize volume, and download." />
-  <meta name="keywords"
-    content="audio convert, audio converter, mp3 to wav, wav to mp3, flac to mp3, m4a to mp3, ogg to mp3, opus converter, wma converter, aiff converter, spac2" />
+    content="Convert audio and video files to MP3, WAV, FLAC, M4A, AAC, OGG, OPUS, WEBM, WMA, AIFF, AC3, MKA, AU, and CAF right in your browser." />
   <meta name="author" content="Spac2" />
   <meta name="robots" content="index, follow" />
   <meta name="google" content="notranslate" />
-  <link rel="canonical" href="https://spac2.com/apps/audio-convert/" />
-
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Spac2" />
-  <meta property="og:url" content="https://spac2.com/apps/audio-convert/" />
-  <meta property="og:title" content="Spac2 Audio Convert — Universal Online Audio Converter" />
-  <meta property="og:description"
-    content="Convert any audio format back and forth right in your browser. Trim clips, set bitrate, channels, sample rate, and fade." />
-
-  <link rel="icon" href="https://spac2.com/favicon.ico" type="image/x-icon" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,30 +22,21 @@
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap"
     rel="stylesheet" />
 
-  <!-- Tailwind & Icons -->
+  <!-- Tailwind, Icons & JSZip -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
 
   <!-- App Styles & Scripts -->
-  <link rel="stylesheet" href="css/styles.css?v=3" />
-  <script src="js/converter.js?v=3" defer></script>
-  <script src="js/app.js?v=3" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=1" />
+  <script src="js/converter.js?v=2" defer></script>
+  <script src="js/app.js?v=1" defer></script>
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-JCMEMFLZ14"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-JCMEMFLZ14');
-  </script>
-  <script defer src="https://team.spac2.com/pageview/tracker.js"></script>
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('spac2_audio_converter_theme') || localStorage.getItem('spac2_theme');
-        if (saved === 'dark') {
+        if (localStorage.getItem('spac2_audio_converter_theme') === 'dark' ||
+            localStorage.getItem('spac2_theme') === 'dark') {
           document.documentElement.classList.add('dark');
         }
       } catch (_) {}
@@ -77,7 +55,7 @@
           <i class="ph-bold ph-arrow-left text-base"></i>
         </a>
 
-        <a href="/" class="brand-link min-w-0" title="Spac2 Audio Convert">
+        <a href="/" class="brand-link min-w-0" title="Spac2 Audio Converter">
           <div class="brand-logo-card">
             <img src="https://spac2.com/favicon.ico" alt="Spac2" class="brand-logo-img"
               onerror="this.style.display='none'" />
@@ -85,7 +63,7 @@
           <div class="brand-text truncate">
             <span class="brand-name">Spac2</span>
             <span class="brand-divider">|</span>
-            <h1 class="brand-app m-0 p-0 inline truncate">Audio Convert</h1>
+            <h1 class="brand-app m-0 p-0 inline truncate">Audio Converter</h1>
           </div>
         </a>
       </div>
@@ -101,7 +79,7 @@
     <main class="flex-1 flex flex-col items-center justify-center py-8 sm:py-12">
       <div class="w-full max-w-[540px] flex flex-col gap-4">
 
-        <!-- Add Audio Dropzone -->
+        <!-- Add Audio / Media Dropzone -->
         <label id="dropzone"
           class="dark-panel rounded-3xl p-8 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer border-2 border-dashed border-zinc-300 hover:border-zinc-900 transition-all group">
           <div
@@ -109,13 +87,11 @@
             <i class="ph-bold ph-music-notes-plus text-2xl"></i>
           </div>
           <p class="text-base sm:text-lg font-semibold text-zinc-900">Add Audio or Video</p>
-          <p class="text-xs sm:text-sm text-zinc-500 mt-1">Click to browse or drag &amp; drop any audio or video files</p>
-          <input id="fileInput" type="file" multiple
-            accept="audio/*,video/*,.mp3,.wav,.wave,.flac,.m4a,.alac,.aac,.ogg,.oga,.ogv,.opus,.wma,.asf,.aiff,.aif,.aifc,.ac3,.eac3,.dts,.webm,.mka,.mkv,.mp4,.m4v,.mov,.avi,.wmv,.flv,.3gp,.3g2,.3gpp,.3ga,.m4b,.m4p,.m4r,.au,.snd,.caf,.amr,.awb,.ape,.wv,.mpc,.mp2,.mpa,.spx,.ts,.mts,.m2ts,.vob,.mpg,.mpeg"
-            class="hidden" />
+          <p class="text-xs sm:text-sm text-zinc-500 mt-1">Click to browse or drag &amp; drop (batch supported)</p>
+          <input id="fileInput" type="file" accept="audio/*,video/*" multiple class="hidden" />
         </label>
 
-        <!-- Paste Audio/Video Link & Press Enter -->
+        <!-- Paste Audio Link & Press Enter -->
         <form id="urlForm" class="dark-panel rounded-full p-1.5 pl-4 flex items-center gap-2 focus-within:border-zinc-900 transition-colors">
           <i class="ph-bold ph-link text-zinc-400 text-base shrink-0"></i>
           <input id="audioUrlInput" type="url"
@@ -123,7 +99,7 @@
             class="flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-zinc-900 placeholder-zinc-400 py-2" />
           <button type="submit"
             class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-700 text-white flex items-center justify-center transition-all shrink-0 active:scale-90"
-            title="Load Audio URL" aria-label="Load Audio URL">
+            title="Load Media URL" aria-label="Load Media URL">
             <i class="ph-bold ph-arrow-right text-base"></i>
           </button>
         </form>
@@ -132,7 +108,7 @@
     </main>
   </div>
 
-  <!-- Popup Modal: Audio Format Settings, Processing & Result -->
+  <!-- Popup Modal: Audio Settings, Processing & Result -->
   <div id="editorModal"
     class="hidden fixed inset-0 z-50 spac2-modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
     <div

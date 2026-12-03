@@ -179,11 +179,11 @@
   const CDN_BASES = [
     {
       ffmpeg: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd',
-      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd'
+      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm'
     },
     {
       ffmpeg: 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd',
-      core: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd'
+      core: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm'
     }
   ];
 
@@ -257,6 +257,7 @@
       }
 
       engineState = 'fallback';
+      loadPromise = null;
       if (onStatus) {
         onStatus('fallback', 'Web Audio Fallback Mode (WAV/MP3)');
       }
