@@ -41,9 +41,9 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
 
   <!-- App Styles & Scripts -->
-  <link rel="stylesheet" href="css/styles.css?v=2" />
-  <script src="js/converter.js?v=2" defer></script>
-  <script src="js/app.js?v=2" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=3" />
+  <script src="js/converter.js?v=3" defer></script>
+  <script src="js/app.js?v=3" defer></script>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-JCMEMFLZ14"></script>
@@ -108,10 +108,10 @@
             class="w-14 h-14 rounded-2xl bg-zinc-100 text-zinc-900 group-hover:bg-zinc-900 group-hover:text-white flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-105">
             <i class="ph-bold ph-music-notes-plus text-2xl"></i>
           </div>
-          <p class="text-base sm:text-lg font-semibold text-zinc-900">Add MP3</p>
-          <p class="text-xs sm:text-sm text-zinc-500 mt-1">Click to browse or drag & drop MP3 files</p>
+          <p class="text-base sm:text-lg font-semibold text-zinc-900">Add Audio or Video</p>
+          <p class="text-xs sm:text-sm text-zinc-500 mt-1">Click to browse or drag &amp; drop any audio or video files</p>
           <input id="fileInput" type="file" multiple
-            accept=".mp3,audio/mpeg"
+            accept="audio/*,video/*,.mp3,.wav,.wave,.flac,.m4a,.alac,.aac,.ogg,.oga,.ogv,.opus,.wma,.asf,.aiff,.aif,.aifc,.ac3,.eac3,.dts,.webm,.mka,.mkv,.mp4,.m4v,.mov,.avi,.wmv,.flv,.3gp,.3g2,.3gpp,.3ga,.m4b,.m4p,.m4r,.au,.snd,.caf,.amr,.awb,.ape,.wv,.mpc,.mp2,.mpa,.spx,.ts,.mts,.m2ts,.vob,.mpg,.mpeg"
             class="hidden" />
         </label>
 
@@ -171,6 +171,7 @@
             <audio id="sourceAudio" controls playsinline crossorigin="anonymous" class="w-full"></audio>
             <video id="sourceVideo" controls playsinline crossorigin="anonymous"
               class="hidden w-full max-h-[200px] rounded-xl bg-zinc-950 object-contain"></video>
+            <p id="previewNotice" class="hidden text-xs text-zinc-500 text-center py-1"></p>
           </div>
 
           <!-- Target Format Pills (All 15 formats back & forth) -->

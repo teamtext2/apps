@@ -15,6 +15,8 @@
       codec: 'libmp3lame',
       lossy: true,
       defaultBitrate: 192,
+      validSampleRates: [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000],
+      maxChannels: 2,
       desc: 'Universal lossy format'
     },
     wav: {
@@ -86,6 +88,7 @@
       lossy: true,
       defaultBitrate: 128,
       validSampleRates: [8000, 12000, 16000, 24000, 48000],
+      forceValidRate: true,
       desc: 'High-efficiency modern codec'
     },
     wma: {
@@ -97,6 +100,8 @@
       container: 'asf',
       lossy: true,
       defaultBitrate: 192,
+      validSampleRates: [8000, 11025, 16000, 22050, 32000, 44100, 48000],
+      maxChannels: 2,
       desc: 'Windows Media Audio'
     },
     aiff: {
@@ -119,6 +124,8 @@
       lossy: true,
       defaultBitrate: 192,
       validSampleRates: [32000, 44100, 48000],
+      forceValidRate: true,
+      maxChannels: 6,
       desc: 'Dolby Digital Audio'
     },
     webm: {
@@ -131,6 +138,7 @@
       lossy: true,
       defaultBitrate: 128,
       validSampleRates: [8000, 12000, 16000, 24000, 48000],
+      forceValidRate: true,
       desc: 'WebM streaming audio'
     },
     mka: {
@@ -143,6 +151,7 @@
       lossy: true,
       defaultBitrate: 160,
       validSampleRates: [8000, 12000, 16000, 24000, 48000],
+      forceValidRate: true,
       desc: 'Matroska Audio container'
     },
     au: {
@@ -273,28 +282,72 @@
     return best;
   }
 
-  function getSafeInputExt(filename) {
-    const m = /\.([a-z0-9]+)$/i.exec(filename || '');
-    return m ? m[1].toLowerCase() : 'audio';
+  const MIME_TO_EXT = {
+    'audio/mpeg': 'mp3',
+    'audio/mp3': 'mp3',
+    'audio/wav': 'wav',
+    'audio/x-wav': 'wav',
+    'audio/wave': 'wav',
+    'audio/flac': 'flac',
+    'audio/x-flac': 'flac',
+    'audio/mp4': 'm4a',
+    'audio/x-m4a': 'm4a',
+    'audio/aac': 'aac',
+    'audio/aacp': 'aac',
+    'audio/ogg': 'ogg',
+    'application/ogg': 'ogg',
+    'audio/opus': 'opus',
+    'audio/webm': 'webm',
+    'audio/x-ms-wma': 'wma',
+    'audio/aiff': 'aiff',
+    'audio/x-aiff': 'aiff',
+    'audio/ac3': 'ac3',
+    'audio/x-matroska': 'mka',
+    'audio/basic': 'au',
+    'audio/x-caf': 'caf',
+    'audio/amr': 'amr',
+    'video/mp4': 'mp4',
+    'video/webm': 'webm',
+    'video/quicktime': 'mov',
+    'video/x-matroska': 'mkv',
+    'video/x-msvideo': 'avi',
+    'video/x-ms-wmv': 'wmv',
+    'video/x-flv': 'flv',
+    'video/3gpp': '3gp',
+    'video/ogg': 'ogv'
+  };
+
+  function getSafeInputExt(file) {
+    const filename = typeof file === 'string' ? file : (file && file.name) || '';
+    const m = /\.([a-z0-9]{1,8})$/i.exec(filename.trim());
+    if (m) return m[1].toLowerCase();
+    const mime = (file && file.type ? String(file.type).split(';')[0].trim().toLowerCase() : '');
+    if (mime && MIME_TO_EXT[mime]) return MIME_TO_EXT[mime];
+    return 'audio';
   }
 
-  function buildFFmpegArgs(inputName, outputName, formatSpec, options) {
+  function buildFFmpegArgs(inputName, outputName, formatSpec, options, safeMode = false) {
     const args = [];
     const trimStart = Number(options.trimStart);
     const trimEnd = Number(options.trimEnd);
+    const hasStart = !Number.isNaN(trimStart) && trimStart > 0;
+    const hasEnd = !Number.isNaN(trimEnd) && trimEnd > 0 && (!hasStart || trimEnd > trimStart + 0.05);
 
-    if (!Number.isNaN(trimStart) && trimStart > 0) {
-      args.push('-ss', String(trimStart));
+    if (hasStart) {
+      args.push('-ss', trimStart.toFixed(3));
     }
 
     args.push('-i', inputName);
 
-    if (!Number.isNaN(trimEnd) && trimEnd > 0 && (Number.isNaN(trimStart) || trimEnd > trimStart)) {
-      args.push('-to', String(trimEnd));
+    if (hasEnd) {
+      const clipDuration = hasStart ? (trimEnd - trimStart) : trimEnd;
+      if (clipDuration > 0.05) {
+        args.push('-t', clipDuration.toFixed(3));
+      }
     }
 
-    // Strip any video stream (e.g. when extracting audio from MP4/MOV/MKV/WEBM)
-    args.push('-vn');
+    // Strip video, subtitle, and data streams (e.g. MP4/MOV/MKV/WEBM or MP3 cover art)
+    args.push('-vn', '-sn', '-dn');
 
     // Codec
     args.push('-c:a', formatSpec.codec);
@@ -311,16 +364,29 @@
       : null;
 
     if (formatSpec.validSampleRates) {
-      const target = sampleRate || 48000;
-      sampleRate = snapSampleRate(target, formatSpec.validSampleRates);
+      if (sampleRate) {
+        sampleRate = snapSampleRate(sampleRate, formatSpec.validSampleRates);
+      } else if (formatSpec.forceValidRate || safeMode) {
+        sampleRate = snapSampleRate(48000, formatSpec.validSampleRates);
+      }
+    } else if (safeMode && !sampleRate) {
+      sampleRate = 44100;
     }
     if (sampleRate) {
       args.push('-ar', String(sampleRate));
     }
 
     // Channels
-    if (options.channels && options.channels !== 'original') {
-      args.push('-ac', String(Number(options.channels)));
+    let channels = options.channels && options.channels !== 'original'
+      ? Number(options.channels)
+      : null;
+    if (!channels && safeMode) {
+      channels = formatSpec.maxChannels ? Math.min(2, formatSpec.maxChannels) : 2;
+    } else if (channels && formatSpec.maxChannels && channels > formatSpec.maxChannels) {
+      channels = formatSpec.maxChannels;
+    }
+    if (channels) {
+      args.push('-ac', String(channels));
     }
 
     // Audio filter chain
@@ -329,7 +395,7 @@
     if (volumeDb !== 0) {
       filters.push(`volume=${volumeDb}dB`);
     }
-    if (options.normalize) {
+    if (options.normalize && !safeMode) {
       filters.push('loudnorm=I=-16:TP=-1.5:LRA=11');
     }
     const fadeIn = Number(options.fadeIn || 0);
@@ -359,12 +425,31 @@
     return args;
   }
 
+  function extractUsefulError(logLines, exitCode) {
+    const joined = logLines.slice(-25).join('\n');
+    if (/does not contain any stream|Output file #0 does not contain any stream|Stream map .* matches no streams/i.test(joined)) {
+      return 'This file does not contain a readable audio track.';
+    }
+    if (/Invalid data found when processing input/i.test(joined)) {
+      return 'The file appears corrupted or uses an unreadable container format.';
+    }
+    if (/Unknown decoder|Decoder .* not found/i.test(joined)) {
+      return 'The audio codec inside this file is not supported by the browser engine.';
+    }
+    const errLine = [...logLines].reverse().find((l) => /error|invalid|failed|unsupported/i.test(l));
+    if (errLine) {
+      return `Conversion failed: ${errLine.trim().slice(0, 140)}`;
+    }
+    return `FFmpeg exited with code ${exitCode}`;
+  }
+
   async function convertWithFFmpeg(file, formatSpec, options, onProgress) {
     const ffmpeg = ffmpegInstance;
     const uid = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const inExt = getSafeInputExt(file.name);
+    const inExt = getSafeInputExt(file);
     const inputName = `in_${uid}.${inExt}`;
     const outputName = `out_${uid}.${formatSpec.ext}`;
+    const logLines = [];
 
     const progressHandler = ({ progress }) => {
       if (onProgress && typeof progress === 'number') {
@@ -372,16 +457,31 @@
         onProgress(pct);
       }
     };
+    const logHandler = ({ message }) => {
+      if (message) {
+        logLines.push(message);
+        if (logLines.length > 60) logLines.shift();
+      }
+    };
 
     ffmpeg.on('progress', progressHandler);
+    ffmpeg.on('log', logHandler);
     try {
       const fileBytes = new Uint8Array(await file.arrayBuffer());
       await ffmpeg.writeFile(inputName, fileBytes);
 
-      const args = buildFFmpegArgs(inputName, outputName, formatSpec, options);
-      const exitCode = await ffmpeg.exec(args);
+      let args = buildFFmpegArgs(inputName, outputName, formatSpec, options, false);
+      let exitCode = await ffmpeg.exec(args);
+
+      // Retry in safeMode (downmix to stereo, normalize sample rate, skip loudnorm) if first attempt failed
       if (exitCode !== 0) {
-        throw new Error(`FFmpeg exited with code ${exitCode}`);
+        try { await ffmpeg.deleteFile(outputName); } catch (_) {}
+        args = buildFFmpegArgs(inputName, outputName, formatSpec, options, true);
+        exitCode = await ffmpeg.exec(args);
+      }
+
+      if (exitCode !== 0) {
+        throw new Error(extractUsefulError(logLines, exitCode));
       }
 
       const outData = await ffmpeg.readFile(outputName);
@@ -391,8 +491,17 @@
 
       if (onProgress) onProgress(100);
       return new Blob([outData.buffer], { type: formatSpec.mime });
+    } catch (err) {
+      // If WASM worker crashed, reset engine state so next conversion can reinitialize
+      if (err && /abort|runtimeerror|out of memory|worker/i.test(String(err.message || err))) {
+        ffmpegInstance = null;
+        loadPromise = null;
+        engineState = 'idle';
+      }
+      throw err;
     } finally {
       ffmpeg.off('progress', progressHandler);
+      ffmpeg.off('log', logHandler);
       try { await ffmpeg.deleteFile(inputName); } catch (_) {}
       try { await ffmpeg.deleteFile(outputName); } catch (_) {}
     }

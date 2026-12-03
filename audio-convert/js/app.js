@@ -36,6 +36,7 @@
 
   const sourceAudio = $('sourceAudio');
   const sourceVideo = $('sourceVideo');
+  const previewNotice = $('previewNotice');
   const formatPills = $('formatPills');
   const formatDescLabel = $('formatDescLabel');
 
@@ -120,7 +121,7 @@
 
   function isVideoFile(file) {
     if (file.type && file.type.startsWith('video/')) return true;
-    return /\.(mp4|mov|mkv|avi|webm|3gp)$/i.test(file.name || '');
+    return /\.(mp4|m4v|mov|mkv|avi|webm|wmv|flv|3gp|3g2|3gpp|ts|mts|m2ts|vob|mpg|mpeg|ogv)$/i.test(file.name || '');
   }
 
   function setModalView(view) {
@@ -250,22 +251,38 @@
     if (e.target === editorModal) closeModal();
   });
 
-  function isMp3File(file) {
+  const SUPPORTED_MEDIA_EXT_RE = /\.(mp3|wav|wave|flac|m4a|alac|aac|ogg|oga|ogv|opus|wma|asf|aiff|aif|aifc|ac3|eac3|dts|webm|mka|mkv|mp4|m4v|mov|avi|wmv|flv|3gp|3g2|3gpp|3ga|m4b|m4p|m4r|au|snd|caf|amr|awb|ape|wv|mpc|mp2|mpa|mp1|spx|gsm|ra|rm|ts|mts|m2ts|vob|mpg|mpeg|voc|w64|rf64)$/i;
+  const NON_MEDIA_EXT_RE = /\.(txt|md|csv|json|xml|html|htm|css|js|ts|jsx|tsx|pdf|doc|docx|xls|xlsx|ppt|pptx|zip|rar|7z|tar|gz|exe|msi|dll|dmg|iso|jpg|jpeg|png|gif|webp|svg|bmp|ico|heic|avif)$/i;
+
+  function isSupportedMediaFile(file) {
     if (!file) return false;
-    if (/\.mp3$/i.test(file.name || '')) return true;
-    return file.type === 'audio/mpeg' || file.type === 'audio/mp3';
+    const type = (file.type || '').toLowerCase();
+    const name = file.name || '';
+    if (type.startsWith('audio/') || type.startsWith('video/')) return true;
+    if (type === 'application/ogg' || type === 'application/x-matroska' || type === 'application/vnd.rn-realmedia') return true;
+    if (SUPPORTED_MEDIA_EXT_RE.test(name)) return true;
+    // Allow extensionless files or octet-stream unless clearly a non-media file
+    if (!NON_MEDIA_EXT_RE.test(name) && (!type || type === 'application/octet-stream')) return true;
+    return false;
+  }
+
+  function normalizeExtAlias(ext) {
+    if (ext === 'wave') return 'wav';
+    if (ext === 'aif' || ext === 'aifc') return 'aiff';
+    if (ext === 'oga') return 'ogg';
+    return ext;
   }
 
   function openModalWithFiles(files) {
     const allFiles = Array.from(files || []);
-    const mp3Files = allFiles.filter(isMp3File);
-    if (!mp3Files.length) {
+    const mediaFiles = allFiles.filter(isSupportedMediaFile);
+    if (!mediaFiles.length) {
       if (allFiles.length) {
-        alert('Vui lòng chỉ chọn file định dạng .MP3');
+        alert('Unsupported file type. Please select audio or video files (MP3, WAV, FLAC, M4A, AAC, OGG, OPUS, WMA, AIFF, AC3, WEBM, MKA, AU, CAF, MP4, MOV, MKV, etc.).');
       }
       return;
     }
-    selectedFiles = mp3Files;
+    selectedFiles = mediaFiles;
 
     cleanupResults();
     if (sourceObjectUrl) {
@@ -276,16 +293,16 @@
     const first = selectedFiles[0];
     sourceObjectUrl = URL.createObjectURL(first);
 
-    // Suggest a different format if input is already mp3
+    // Suggest a different target format if input matches current selection
     const extMatch = /\.([a-z0-9]+)$/i.exec(first.name || '');
-    const inExt = extMatch ? extMatch[1].toLowerCase() : '';
-    if (inExt === settings.format) {
+    const inExt = normalizeExtAlias(extMatch ? extMatch[1].toLowerCase() : '');
+    if (inExt && inExt === settings.format) {
       settings.format = inExt === 'mp3' ? 'wav' : 'mp3';
     }
     renderFormatPills();
 
     if (selectedFiles.length > 1) {
-      modalTitle.textContent = `Convert ${selectedFiles.length} Audio Files`;
+      modalTitle.textContent = `Convert ${selectedFiles.length} Media Files`;
       modalSubtitle.textContent = `Total: ${formatBytes(selectedFiles.reduce((a, f) => a + f.size, 0))}`;
       batchFilesWrap.classList.remove('hidden');
       batchFilesWrap.classList.add('flex');
@@ -308,6 +325,15 @@
     }
 
     // Setup preview player
+    sourceAudio.onerror = null;
+    sourceVideo.onerror = null;
+    sourceAudio.onloadedmetadata = null;
+    sourceVideo.onloadedmetadata = null;
+    if (previewNotice) {
+      previewNotice.classList.add('hidden');
+      previewNotice.textContent = '';
+    }
+
     if (isVideoFile(first)) {
       sourceAudio.classList.add('hidden');
       sourceVideo.classList.remove('hidden');
@@ -330,6 +356,7 @@
     updateTrimUI();
 
     activeMediaEl.onloadedmetadata = () => {
+      if (previewNotice) previewNotice.classList.add('hidden');
       const dur = Number.isFinite(activeMediaEl.duration) ? activeMediaEl.duration : 0;
       mediaDuration = dur;
       if (dur > 0) {
@@ -337,6 +364,13 @@
         endRange.max = dur.toFixed(1);
         endRange.value = dur.toFixed(1);
         updateTrimUI();
+      }
+    };
+
+    activeMediaEl.onerror = () => {
+      if (previewNotice) {
+        previewNotice.textContent = 'Browser preview unavailable for this format — conversion will still work.';
+        previewNotice.classList.remove('hidden');
       }
     };
 
@@ -390,8 +424,9 @@
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const blob = await resp.blob();
       const urlPath = new URL(url).pathname;
-      const filename = urlPath.split('/').pop() || 'audio-from-url';
-      const file = new File([blob], filename, { type: blob.type || 'audio/mpeg' });
+      const rawName = urlPath.split('/').pop() || 'audio-from-url';
+      const filename = decodeURIComponent(rawName.split('?')[0]) || 'audio-from-url';
+      const file = new File([blob], filename, blob.type ? { type: blob.type } : undefined);
       openModalWithFiles([file]);
       audioUrlInput.value = '';
     } catch (err) {
@@ -506,14 +541,24 @@
         totalSize += res.blob.size;
         const item = document.createElement('div');
         item.className = 'flex items-center justify-between gap-2 bg-white border border-zinc-200 rounded-xl px-3 py-2';
-        item.innerHTML = `
-          <span class="text-xs font-medium text-zinc-900 truncate flex-1">${res.name}</span>
-          <span class="text-[11px] text-zinc-500 shrink-0">${formatBytes(res.blob.size)}</span>
-          <a href="${res.url}" download="${res.name}"
-             class="text-xs font-semibold px-3 py-1 rounded-full bg-zinc-900 text-white hover:bg-zinc-700 transition shrink-0">
-            Download
-          </a>
-        `;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'text-xs font-medium text-zinc-900 truncate flex-1';
+        nameSpan.textContent = res.name;
+
+        const sizeSpan = document.createElement('span');
+        sizeSpan.className = 'text-[11px] text-zinc-500 shrink-0';
+        sizeSpan.textContent = formatBytes(res.blob.size);
+
+        const dlLink = document.createElement('a');
+        dlLink.href = res.url;
+        dlLink.download = res.name;
+        dlLink.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-zinc-900 text-white hover:bg-zinc-700 transition shrink-0';
+        dlLink.textContent = 'Download';
+
+        item.appendChild(nameSpan);
+        item.appendChild(sizeSpan);
+        item.appendChild(dlLink);
         batchResultList.appendChild(item);
       });
 
