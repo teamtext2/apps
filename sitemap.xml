@@ -55,4 +55,11 @@
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
+  <!-- Spac2 Audio Convert - Universal Online Audio Format Converter -->
+  <url>
+    <loc>https://spac2.com/apps/audio-convert/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
 </urlset>
