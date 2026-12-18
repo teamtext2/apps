@@ -179,17 +179,18 @@
   const CDN_BASES = [
     {
       ffmpeg: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd',
-      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm'
+      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd'
     },
     {
       ffmpeg: 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd',
-      core: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm'
+      core: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd'
     }
   ];
 
   let ffmpegInstance = null;
   let loadPromise = null;
   let engineState = 'idle'; // 'idle' | 'loading' | 'ready' | 'fallback'
+  let lastEngineError = '';
   let jobQueuePromise = Promise.resolve();
 
   async function toBlobURL(url, mimeType) {
@@ -222,18 +223,20 @@
     if (loadPromise) return loadPromise;
 
     engineState = 'loading';
+    lastEngineError = '';
     if (onStatus) onStatus('loading', 'Loading FFmpeg WASM...');
 
     loadPromise = (async () => {
       let lastErr = null;
       for (const cdn of CDN_BASES) {
+        let ffmpeg = null;
         try {
           await loadScript(`${cdn.ffmpeg}/ffmpeg.js`);
           if (!global.FFmpegWASM || !global.FFmpegWASM.FFmpeg) {
             throw new Error('FFmpegWASM global not found');
           }
 
-          const ffmpeg = new global.FFmpegWASM.FFmpeg();
+          ffmpeg = new global.FFmpegWASM.FFmpeg();
           const [classWorkerURL, coreURL, wasmURL] = await Promise.all([
             toBlobURL(`${cdn.ffmpeg}/814.ffmpeg.js`, 'text/javascript'),
             toBlobURL(`${cdn.core}/ffmpeg-core.js`, 'text/javascript'),
@@ -248,18 +251,23 @@
 
           ffmpegInstance = ffmpeg;
           engineState = 'ready';
+          lastEngineError = '';
           if (onStatus) onStatus('ready', 'FFmpeg WASM Ready');
           return 'ffmpeg';
         } catch (err) {
           lastErr = err;
+          if (ffmpeg && typeof ffmpeg.terminate === 'function') {
+            try { ffmpeg.terminate(); } catch (_) {}
+          }
           console.warn('FFmpeg CDN load attempt failed:', err);
         }
       }
 
       engineState = 'fallback';
+      lastEngineError = lastErr ? (lastErr.message || String(lastErr)) : 'Failed to load FFmpeg WASM';
       loadPromise = null;
       if (onStatus) {
-        onStatus('fallback', 'Web Audio Fallback Mode (WAV/MP3)');
+        onStatus('fallback', 'Web Audio Fallback Mode');
       }
       console.warn('FFmpeg unavailable, using Web Audio fallback:', lastErr);
       return 'fallback';
@@ -557,9 +565,72 @@
     return new Blob([buffer], { type: 'audio/wav' });
   }
 
+  function getSupportedMediaRecorderMime(formatId) {
+    if (typeof global.MediaRecorder === 'undefined') return null;
+    const candidates = {
+      webm: ['audio/webm;codecs=opus', 'audio/webm'],
+      opus: ['audio/ogg;codecs=opus', 'audio/webm;codecs=opus'],
+      ogg: ['audio/ogg;codecs=opus', 'audio/ogg']
+    }[formatId];
+    if (!candidates) return null;
+    for (const mime of candidates) {
+      if (global.MediaRecorder.isTypeSupported(mime)) return mime;
+    }
+    return null;
+  }
+
+  async function encodeWithMediaRecorder(audioBuffer, mimeType, bitrateKbps, onProgress) {
+    const AudioCtx = global.AudioContext || global.webkitAudioContext;
+    const ctx = new AudioCtx({ sampleRate: audioBuffer.sampleRate });
+    try {
+      const dest = ctx.createMediaStreamDestination();
+      const source = ctx.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(dest);
+
+      const chunks = [];
+      const recorder = new global.MediaRecorder(dest.stream, {
+        mimeType,
+        audioBitsPerSecond: (Number(bitrateKbps) || 128) * 1000
+      });
+
+      const done = new Promise((resolve, reject) => {
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onerror = (e) => reject(e.error || new Error('MediaRecorder encoding failed'));
+        recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType.split(';')[0] }));
+      });
+
+      const durationMs = Math.max(100, audioBuffer.duration * 1000);
+      const startTime = Date.now();
+      const timer = setInterval(() => {
+        if (onProgress) {
+          const pct = Math.min(95, 60 + Math.round(((Date.now() - startTime) / durationMs) * 35));
+          onProgress(pct);
+        }
+      }, 200);
+
+      recorder.start(250);
+      source.start(0);
+      source.onended = () => {
+        clearInterval(timer);
+        if (recorder.state !== 'inactive') recorder.stop();
+      };
+
+      const blob = await done;
+      if (onProgress) onProgress(100);
+      return blob;
+    } finally {
+      try { await ctx.close(); } catch (_) {}
+    }
+  }
+
   async function convertWithWebAudioFallback(file, formatSpec, options, onProgress) {
-    if (formatSpec.id !== 'wav') {
-      throw new Error(`FFmpeg engine is required to convert to ${formatSpec.label}. Please check your internet connection and reload.`);
+    const recorderMime = formatSpec.id !== 'wav' ? getSupportedMediaRecorderMime(formatSpec.id) : null;
+    if (formatSpec.id !== 'wav' && !recorderMime) {
+      const reason = lastEngineError ? ` (${lastEngineError})` : '';
+      throw new Error(`FFmpeg engine is required to convert to ${formatSpec.label}. Please check your internet connection and reload.${reason}`);
     }
     if (onProgress) onProgress(20);
     const AudioCtx = global.AudioContext || global.webkitAudioContext;
@@ -567,30 +638,58 @@
     try {
       const arrayBuf = await file.arrayBuffer();
       const decoded = await ctx.decodeAudioData(arrayBuf);
-      if (onProgress) onProgress(60);
+      if (onProgress) onProgress(50);
+
+      const trimStart = Math.max(0, Number(options.trimStart) || 0);
+      const rawEnd = Number(options.trimEnd);
+      const trimEnd = (!Number.isNaN(rawEnd) && rawEnd > trimStart) ? Math.min(rawEnd, decoded.duration) : decoded.duration;
+      const clipDuration = Math.max(0.05, trimEnd - trimStart);
 
       const targetRate = options.sampleRate && options.sampleRate !== 'original'
         ? Number(options.sampleRate)
-        : decoded.sampleRate;
+        : (formatSpec.validSampleRates ? snapSampleRate(decoded.sampleRate, formatSpec.validSampleRates) : decoded.sampleRate);
       const targetChannels = options.channels && options.channels !== 'original'
         ? Number(options.channels)
         : decoded.numberOfChannels;
 
       const offline = new OfflineAudioContext(
         targetChannels,
-        Math.ceil(decoded.duration * targetRate),
+        Math.max(1, Math.ceil(clipDuration * targetRate)),
         targetRate
       );
       const source = offline.createBufferSource();
       source.buffer = decoded;
-      source.connect(offline.destination);
-      source.start(0);
+
+      const gainNode = offline.createGain();
+      const volumeDb = Number(options.volumeDb || 0);
+      const baseGain = volumeDb !== 0 ? Math.pow(10, volumeDb / 20) : 1;
+      gainNode.gain.setValueAtTime(baseGain, 0);
+
+      const fadeIn = Number(options.fadeIn || 0);
+      if (fadeIn > 0 && clipDuration > fadeIn) {
+        gainNode.gain.setValueAtTime(0.0001, 0);
+        gainNode.gain.linearRampToValueAtTime(baseGain, fadeIn);
+      }
+      const fadeOut = Number(options.fadeOut || 0);
+      if (fadeOut > 0 && clipDuration > fadeOut) {
+        gainNode.gain.setValueAtTime(baseGain, clipDuration - fadeOut);
+        gainNode.gain.linearRampToValueAtTime(0.0001, clipDuration);
+      }
+
+      source.connect(gainNode);
+      gainNode.connect(offline.destination);
+      source.start(0, trimStart, clipDuration);
 
       const rendered = await offline.startRendering();
-      if (onProgress) onProgress(90);
-      const blob = encodeWavFromAudioBuffer(rendered);
-      if (onProgress) onProgress(100);
-      return blob;
+      if (onProgress) onProgress(75);
+
+      if (formatSpec.id === 'wav') {
+        const blob = encodeWavFromAudioBuffer(rendered);
+        if (onProgress) onProgress(100);
+        return blob;
+      }
+
+      return await encodeWithMediaRecorder(rendered, recorderMime, options.bitrate, onProgress);
     } finally {
       try { await ctx.close(); } catch (_) {}
     }
