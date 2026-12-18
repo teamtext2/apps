@@ -3,7 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#09090b">
@@ -11,8 +12,10 @@
     <!-- Primary SEO -->
     <title>Spac2 Checkin</title>
     <meta name="title" content="Spac2 Checkin — Minimalist Online Camera &amp; Precision Timecode Check-in">
-    <meta name="description" content="Minimalist online check-in camera app with real-time precision timecode, multi-country timezone detection, GPS location tag, and verifiable photo timestamping directly in your browser.">
-    <meta name="keywords" content="Spac2 Checkin, online checkin camera, timestamp camera, timecode camera, attendance photo, timezone stamp, browser camera">
+    <meta name="description"
+        content="Minimalist online check-in camera app with real-time precision timecode, multi-country timezone detection, GPS location tag, and verifiable photo timestamping directly in your browser.">
+    <meta name="keywords"
+        content="Spac2 Checkin, online checkin camera, timestamp camera, timecode camera, attendance photo, timezone stamp, browser camera">
     <meta name="author" content="Spac2">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://spac2.com/apps/checkin/">
@@ -22,17 +25,24 @@
     <meta property="og:site_name" content="Spac2">
     <meta property="og:url" content="https://spac2.com/apps/checkin/">
     <meta property="og:title" content="Spac2 Checkin — Minimalist Online Camera &amp; Precision Timecode">
-    <meta property="og:description" content="Take verified check-in photos with real-time precision timecode, auto-detected user timezone, and multi-country support.">
-    <meta property="og:image" content="https://spac2.com/apple-touch-icon.png">
+    <meta property="og:description"
+        content="Take verified check-in photos with real-time precision timecode, auto-detected user timezone, and multi-country support.">
+    <meta property="og:image" content="https://images.cdn.spac2.com/icon/checkin/android-chrome-512x512.png">
 
     <!-- Icons -->
-    <link rel="icon" href="https://spac2.com/favicon.ico" type="image/x-icon">
-    <link rel="apple-touch-icon" sizes="180x180" href="https://spac2.com/apple-touch-icon.png">
+    <link rel="icon" href="https://images.cdn.spac2.com/icon/checkin/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="192x192"
+        href="https://images.cdn.spac2.com/icon/checkin/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512"
+        href="https://images.cdn.spac2.com/icon/checkin/android-chrome-512x512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://images.cdn.spac2.com/icon/checkin/apple-touch-icon.png">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <!-- Stylesheet -->
     <link rel="stylesheet" href="css/checkin.css">
@@ -44,7 +54,8 @@
         <header class="top-bar">
             <div class="top-left">
                 <a href="/" class="icon-btn" title="Spac2 Home" aria-label="Spac2 Home">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <polyline points="15 18 9 12 15 6"></polyline>
                     </svg>
                 </a>
@@ -75,9 +86,12 @@
                     <option value="es">ES</option>
                 </select>
                 <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
                     </svg>
                 </button>
             </div>
@@ -106,13 +120,16 @@
                 <!-- Camera Permission / Error State -->
                 <div class="cam-fallback hidden" id="cam-fallback">
                     <div class="fallback-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
+                            </path>
                             <circle cx="12" cy="13" r="4"></circle>
                         </svg>
                     </div>
                     <h2 id="fallback-title" data-i18n="camPromptTitle">Camera Access Required</h2>
-                    <p id="fallback-desc" data-i18n="camPromptDesc">Allow camera access to capture your verified timecode check-in photo.</p>
+                    <p id="fallback-desc" data-i18n="camPromptDesc">Allow camera access to capture your verified
+                        timecode check-in photo.</p>
                     <button id="btn-retry-cam" class="primary-btn" data-i18n="enableCam">Enable Camera</button>
                 </div>
 
@@ -130,7 +147,8 @@
                             <span id="stamp-tz">UTC+07:00 (Asia/Ho_Chi_Minh)</span>
                         </div>
                         <div class="stamp-location hidden" id="stamp-location">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                                 <circle cx="12" cy="10" r="3"></circle>
                             </svg>
@@ -147,14 +165,17 @@
             <!-- Quick Note & Location Strip -->
             <div class="meta-strip">
                 <div class="meta-input-wrap">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <path d="M12 20h9"></path>
                         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
                     </svg>
-                    <input type="text" id="input-note" maxlength="60" placeholder="Add check-in note (optional)..." data-i18n-placeholder="notePlaceholder">
+                    <input type="text" id="input-note" maxlength="60" placeholder="Add check-in note (optional)..."
+                        data-i18n-placeholder="notePlaceholder">
                 </div>
                 <button id="btn-gps" class="chip-btn" title="Attach GPS Coordinates">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
                     </svg>
                     <span id="gps-label" data-i18n="gpsBtn">GPS</span>
@@ -168,14 +189,16 @@
                 <button id="btn-ratio" class="pill-btn" title="Aspect Ratio">4:3</button>
                 <button id="btn-grid" class="pill-btn" title="Grid Overlay" data-i18n="gridBtn">Grid</button>
                 <button id="btn-timer" class="pill-btn" title="Self Timer">0s</button>
-                <button id="btn-mirror" class="pill-btn active" title="Mirror Preview" data-i18n="mirrorBtn">Mirror</button>
+                <button id="btn-mirror" class="pill-btn active" title="Mirror Preview"
+                    data-i18n="mirrorBtn">Mirror</button>
             </div>
 
             <div class="controls-primary">
                 <!-- History Thumbnail -->
                 <button id="btn-history" class="thumb-btn" title="Recent Check-ins" aria-label="Recent Check-ins">
                     <img id="last-thumb-img" class="hidden" alt="Last check-in">
-                    <svg id="last-thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <svg id="last-thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="3"></rect>
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
@@ -190,7 +213,8 @@
 
                 <!-- Switch Camera -->
                 <button id="btn-switch-cam" class="round-btn" title="Switch Camera" aria-label="Switch Camera">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <path d="M20 10c0-4.4-3.6-8-8-8-3 0-5.6 1.6-7 4"></path>
                         <polyline points="3 3 4 7 8 6"></polyline>
                         <path d="M4 14c0 4.4 3.6 8 8 8 3 0 5.6-1.6 7-4"></path>
@@ -208,7 +232,8 @@
             <div class="modal-header">
                 <h3 data-i18n="settingsTitle">Timecode &amp; Camera Settings</h3>
                 <button class="icon-btn ios-close-btn" id="btn-close-settings" aria-label="Close">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
@@ -269,7 +294,8 @@
             <div class="modal-header">
                 <h3 data-i18n="previewTitle">Check-in Captured</h3>
                 <button class="icon-btn ios-close-btn" id="btn-close-preview" aria-label="Close">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
@@ -295,7 +321,8 @@
                 <div class="header-actions">
                     <button id="btn-clear-history" class="text-danger-btn" data-i18n="clearBtn">Clear</button>
                     <button class="icon-btn ios-close-btn" id="btn-close-history" aria-label="Close">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
