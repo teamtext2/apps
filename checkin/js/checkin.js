@@ -347,9 +347,7 @@
     }
 
     function getActiveLang() {
-        if (state.lang !== 'auto' && I18N[state.lang]) return state.lang;
-        const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
-        return I18N[nav] ? nav : 'en';
+        return 'en';
     }
 
     function t(key) {
@@ -395,7 +393,7 @@
 
     function getClockSnapshot(now = new Date()) {
         const tz = getResolvedTimezone();
-        const locale = getActiveLang() === 'vi' ? 'vi-VN' : navigator.language || 'en-US';
+        const locale = 'en-US';
 
         const parts = new Intl.DateTimeFormat('en-GB', {
             timeZone: tz,
@@ -809,9 +807,9 @@
     }
 
     async function reverseGeocode(lat, lon) {
-        const lang = getActiveLang() === 'vi' ? 'vi' : (navigator.language || 'en').split('-')[0];
+        const addrLang = 'vi';
         try {
-            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1&accept-language=${encodeURIComponent(lang)}`;
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1&accept-language=${addrLang}`;
             const res = await fetch(url, { headers: { Accept: 'application/json' } });
             if (res.ok) {
                 const data = await res.json();
@@ -821,7 +819,7 @@
         } catch (_) {}
 
         try {
-            const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=${encodeURIComponent(lang)}`;
+            const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=${addrLang}`;
             const res = await fetch(bdcUrl);
             if (res.ok) {
                 const d = await res.json();
@@ -852,7 +850,7 @@
                 const lon = pos.coords.longitude.toFixed(6);
                 const acc = Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null;
                 state.gpsText = acc ? `${lat}, ${lon} (±${acc}m)` : `${lat}, ${lon}`;
-                state.gpsAddress = getActiveLang() === 'vi' ? 'Đang lấy địa chỉ...' : 'Resolving address...';
+                state.gpsAddress = 'Resolving address...';
                 el.btnGps.classList.add('active');
                 syncStampUI();
 
