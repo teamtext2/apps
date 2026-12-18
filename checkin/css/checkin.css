@@ -422,6 +422,15 @@ html, body {
     flex-shrink: 0;
 }
 
+.stamp-address {
+    font-size: 0.71rem;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: min(82vw, 360px);
+    word-break: break-word;
+    margin-top: 1px;
+}
+
 .stamp-note {
     font-weight: 600;
     color: var(--text);

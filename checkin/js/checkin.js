@@ -236,6 +236,7 @@
         tcFormat: 'ms',
         stampStyle: 'minimal',
         gpsText: '',
+        gpsAddress: '',
         noteText: '',
         lastCaptureDataUrl: '',
         lastCaptureFilename: '',
@@ -263,6 +264,8 @@
         stampTz: document.getElementById('stamp-tz'),
         stampLocation: document.getElementById('stamp-location'),
         stampLocText: document.getElementById('stamp-loc-text'),
+        stampAddress: document.getElementById('stamp-address'),
+        stampAddrText: document.getElementById('stamp-addr-text'),
         stampNote: document.getElementById('stamp-note'),
 
         inputNote: document.getElementById('input-note'),
@@ -535,6 +538,12 @@
         } else {
             el.stampLocation.classList.add('hidden');
         }
+        if (state.gpsAddress) {
+            el.stampAddrText.textContent = state.gpsAddress;
+            el.stampAddress.classList.remove('hidden');
+        } else {
+            el.stampAddress.classList.add('hidden');
+        }
         if (state.noteText.trim()) {
             el.stampNote.textContent = state.noteText.trim();
             el.stampNote.classList.remove('hidden');
@@ -620,6 +629,24 @@
         ];
         if (state.gpsText) {
             lines.push({ text: `GPS: ${state.gpsText}`, font: extraFont, color: 'rgba(244,244,245,0.92)', h: Math.round(18 * scale) });
+        }
+        if (state.gpsAddress) {
+            const maxAddrW = Math.max(180, outW - pad * 2 - boxPadX * 2);
+            ctx.font = extraFont;
+            const words = state.gpsAddress.split(/\s+/);
+            let curLine = '';
+            for (let wi = 0; wi < words.length; wi++) {
+                const testLine = curLine ? `${curLine} ${words[wi]}` : words[wi];
+                if (ctx.measureText(testLine).width > maxAddrW && curLine) {
+                    lines.push({ text: curLine, font: extraFont, color: 'rgba(244,244,245,0.84)', h: Math.round(18 * scale) });
+                    curLine = words[wi];
+                } else {
+                    curLine = testLine;
+                }
+            }
+            if (curLine) {
+                lines.push({ text: curLine, font: extraFont, color: 'rgba(244,244,245,0.84)', h: Math.round(18 * scale) });
+            }
         }
         if (state.noteText.trim()) {
             lines.push({ text: state.noteText.trim(), font: extraFont, color: '#ffffff', h: Math.round(18 * scale) });
@@ -764,10 +791,54 @@
         });
     }
 
-    /* -------------------- GPS Location -------------------- */
+    /* -------------------- GPS Location & Reverse Geocoding -------------------- */
+    function formatNominatimAddress(data) {
+        if (!data) return '';
+        const a = data.address || {};
+        const street = [a.house_number, a.road || a.pedestrian || a.footway || a.path].filter(Boolean).join(' ');
+        const area = a.neighbourhood || a.quarter || a.suburb || a.hamlet || a.village || a.town;
+        const district = a.city_district || a.district || a.county;
+        const city = a.city || a.state_district || a.state || a.province;
+        const country = a.country;
+
+        const parts = [];
+        [street, area, district, city, country].forEach(p => {
+            if (p && !parts.includes(p)) parts.push(p);
+        });
+        return parts.length ? parts.join(', ') : (data.display_name || '');
+    }
+
+    async function reverseGeocode(lat, lon) {
+        const lang = getActiveLang() === 'vi' ? 'vi' : (navigator.language || 'en').split('-')[0];
+        try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1&accept-language=${encodeURIComponent(lang)}`;
+            const res = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (res.ok) {
+                const data = await res.json();
+                const formatted = formatNominatimAddress(data);
+                if (formatted) return formatted;
+            }
+        } catch (_) {}
+
+        try {
+            const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=${encodeURIComponent(lang)}`;
+            const res = await fetch(bdcUrl);
+            if (res.ok) {
+                const d = await res.json();
+                const parts = [d.locality, d.city, d.principalSubdivision, d.countryName].filter(Boolean);
+                const uniq = [];
+                parts.forEach(p => { if (!uniq.includes(p)) uniq.push(p); });
+                if (uniq.length) return uniq.join(', ');
+            }
+        } catch (_) {}
+
+        return '';
+    }
+
     function toggleGPS() {
         if (state.gpsText) {
             state.gpsText = '';
+            state.gpsAddress = '';
             el.btnGps.classList.remove('active');
             el.gpsLabel.textContent = t('gpsBtn');
             syncStampUI();
@@ -776,18 +847,29 @@
         if (!navigator.geolocation) return;
         el.gpsLabel.textContent = t('gpsLoading');
         navigator.geolocation.getCurrentPosition(
-            pos => {
-                const lat = pos.coords.latitude.toFixed(5);
-                const lon = pos.coords.longitude.toFixed(5);
-                state.gpsText = `${lat}, ${lon}`;
+            async pos => {
+                const lat = pos.coords.latitude.toFixed(6);
+                const lon = pos.coords.longitude.toFixed(6);
+                const acc = Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null;
+                state.gpsText = acc ? `${lat}, ${lon} (±${acc}m)` : `${lat}, ${lon}`;
+                state.gpsAddress = getActiveLang() === 'vi' ? 'Đang lấy địa chỉ...' : 'Resolving address...';
                 el.btnGps.classList.add('active');
+                syncStampUI();
+
+                const address = await reverseGeocode(lat, lon);
+                if (!state.gpsText) return;
+                state.gpsAddress = address;
                 el.gpsLabel.textContent = t('gpsBtn');
                 syncStampUI();
             },
             () => {
+                state.gpsText = '';
+                state.gpsAddress = '';
+                el.btnGps.classList.remove('active');
                 el.gpsLabel.textContent = t('gpsBtn');
+                syncStampUI();
             },
-            { enableHighAccuracy: true, timeout: 8000 }
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
         );
     }
 
